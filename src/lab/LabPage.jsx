@@ -4,6 +4,7 @@ import NavIcon from '../components/NavIcon'
 import SplashScreen from '../components/SplashScreen'
 import FishingGame from './FishingGame'
 import TurtleSoup from './TurtleSoup'
+import AuthLab from './AuthLab'
 import './lab.css'
 
 // ── 实验室入口（2026-11-19）──────────────────────────────────────────
@@ -16,6 +17,7 @@ import './lab.css'
 //   · onClick: 'splash'   → 本页直接盖一层预览，不改 URL、不消耗正式时段
 //   · onClick: 'fishing'  → 本页进入「摸鱼」小游戏（不新增路由）
 //   · onClick: 'turtle'   → 本页进入「海龟汤」多人游戏（不新增路由）
+//   · onClick: 'authlab'  → 本页进入「登录页风格四选一」（不新增路由，2026-11-27）
 const BASE = import.meta.env.BASE_URL
 
 const EXPERIMENTS = [
@@ -54,6 +56,14 @@ const EXPERIMENTS = [
     desc: '「欢迎姜女士回家」的完整动效。这里预览不消耗正式时段，随时可以点掉。',
     action: '预览一遍',
     onClick: 'splash',
+  },
+  {
+    id: 'authlab',
+    title: '登录页风格',
+    meta: '待挑选',
+    desc: '四种登录页摆在一页里对比：磨砂/纯色 × 鼠标跟随克制/明显。挑中一个我再落到正式登录页。',
+    action: '四选一',
+    onClick: 'authlab',
   },
   {
     id: 'garden',
@@ -107,7 +117,7 @@ function LabCard({ index, experiment, onSplash, onGame }) {
       </button>
     )
   }
-  if (experiment.onClick === 'fishing' || experiment.onClick === 'turtle') {
+  if (['fishing', 'turtle', 'authlab'].includes(experiment.onClick)) {
     return (
       <button
         type="button"
@@ -124,14 +134,18 @@ function LabCard({ index, experiment, onSplash, onGame }) {
 
 export default function LabPage() {
   const [splashPreview, setSplashPreview] = useState(false)
-  const [activeGame, setActiveGame] = useState(null)
+  const [activeView, setActiveView] = useState(null)
 
-  if (activeGame === 'fishing') {
-    return <FishingGame onExit={() => setActiveGame(null)} />
+  if (activeView === 'fishing') {
+    return <FishingGame onExit={() => setActiveView(null)} />
   }
 
-  if (activeGame === 'turtle') {
-    return <TurtleSoup onExit={() => setActiveGame(null)} />
+  if (activeView === 'turtle') {
+    return <TurtleSoup onExit={() => setActiveView(null)} />
+  }
+
+  if (activeView === 'authlab') {
+    return <AuthLab onExit={() => setActiveView(null)} />
   }
 
   return (
@@ -160,7 +174,7 @@ export default function LabPage() {
               index={index}
               experiment={experiment}
               onSplash={() => setSplashPreview(true)}
-              onGame={setActiveGame}
+              onGame={setActiveView}
             />
           ))}
         </div>
